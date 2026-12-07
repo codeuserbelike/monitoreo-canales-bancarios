@@ -1,0 +1,31 @@
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Datos y salidas generadas (se regeneran con `python main.py`)
+data/raw/
+output/
+*.db
+*.sqlite
+
+# Variables de entorno
+.env
+
+# Power BI (archivos temporales / caché)
+*.pbix.bak
+.pbi-cache/
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+~$*.xlsx

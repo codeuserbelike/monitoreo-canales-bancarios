@@ -1,0 +1,7 @@
+﻿channel_id,channel_code,channel_name,channel_type,sla_ms
+1,APP,App Móvil,Digital,800
+2,WEB,Sucursal Virtual Web,Digital,1000
+3,ATM,Cajero Automático (ATM),Físico,1800
+4,COR,Corresponsal Bancario,Físico,2500
+5,SUC,Sucursal Física,Físico,3500
+6,TEL,Línea Telefónica,Asistido,4000

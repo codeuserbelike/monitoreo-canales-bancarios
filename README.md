@@ -1,4 +1,6 @@
-# Monitoreo de Canales Bancarios y Detección de Fricciones
+﻿# Monitoreo de Canales Bancarios y Detección de Fricciones
+
+[![CI](https://github.com/codeuserbelike/monitoreo-canales-bancarios/actions/workflows/ci.yml/badge.svg)](https://github.com/codeuserbelike/monitoreo-canales-bancarios/actions/workflows/ci.yml)
 
 Proyecto de analítica de datos y automatización orientado al monitoreo de **disponibilidad, latencia, fricciones operativas y satisfacción del cliente (CSAT)** en canales bancarios multicanal.
 
@@ -125,3 +127,4 @@ monitoreo-canales-bancarios/
 1. Construir el archivo `.pbix` en Power BI Desktop siguiendo [powerbi/GUIA_POWERBI.md](powerbi/GUIA_POWERBI.md).
 2. Exponer los KPIs y alertas de anomalías a través de una API REST ligera en **FastAPI**.
 3. Configurar ejecución programada (cron / Task Scheduler) con envío automático de alertas cuando `is_anomaly = True`.
+

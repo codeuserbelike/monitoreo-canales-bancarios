@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import datetime as dt
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
-from src.etl import build_star_schema, clean_and_validate
+from app.dashboard import compute_summary_metrics, filter_tables, load_star_tables
+from src.etl import build_star_schema, clean_and_validate, export_powerbi_csvs, load_to_database
 from src.kpis import compute_channel_kpis, compute_monthly_kpis, detect_daily_anomalies
 
 
@@ -106,3 +110,33 @@ def test_detect_daily_anomalies_flags_spike() -> None:
     flagged = anomalies[anomalies["is_anomaly"]]
     assert len(flagged) == 1
     assert flagged.iloc[0]["date"] == pd.Timestamp("2025-03-15")
+
+
+def test_dashboard_data_loading_and_metrics(tmp_path: Path) -> None:
+    """Valida carga del dashboard (CSV y respaldo SQLite), filtros y KPIs resumen."""
+    star = build_star_schema(clean_and_validate(_sample_raw_data()))
+
+    csv_dir = tmp_path / "powerbi_data"
+    export_powerbi_csvs(star, output_dir=csv_dir)
+    loaded_csv, source_csv = load_star_tables(powerbi_dir=csv_dir, db_path=tmp_path / "missing.db")
+    assert set(loaded_csv.keys()) == set(star.keys())
+    assert "CSV" in source_csv
+
+    db_path = tmp_path / "monitoreo.db"
+    load_to_database(star, f"sqlite:///{db_path.as_posix()}")
+    loaded_db, source_db = load_star_tables(powerbi_dir=tmp_path / "empty_csvs", db_path=db_path)
+    assert set(loaded_db.keys()) == set(star.keys())
+    assert "SQLite" in source_db
+
+    filtered = filter_tables(
+        loaded_csv,
+        start_date=dt.date(2025, 1, 1),
+        end_date=dt.date(2025, 1, 31),
+        selected_channels=["App Móvil"],
+    )
+    metrics = compute_summary_metrics(filtered, target_pct=97.0)
+    assert metrics["total_tx"] == 2
+    assert metrics["success_rate_pct"] == pytest.approx(50.0)
+    assert metrics["total_tickets"] == 1
+    assert metrics["avg_csat"] == pytest.approx(4.0)
+    assert len(metrics["channel_kpis"]) == 1

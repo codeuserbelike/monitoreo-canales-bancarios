@@ -37,9 +37,9 @@ flowchart LR
 
 ## 3. Stack Tecnológico
 
-- **Lenguaje:** Python 3.14 (`pandas`, `numpy`, `matplotlib`, `openpyxl`, `pytest`)
+- **Lenguaje:** Python 3.14 (`pandas`, `numpy`, `matplotlib`, `openpyxl`, `streamlit`, `pytest`)
 - **Base de datos y SQL:** SQLite (por defecto), PostgreSQL (`SQLAlchemy` + `psycopg2-binary`), DDL y consultas analíticas con CTEs y funciones de ventana (`LAG`, `ROW_NUMBER`, `PERCENTILE_CONT`)
-- **BI y Reportes:** Power BI Desktop (esquema estrella + DAX) y Excel automatizado
+- **BI, Dashboard y Reportes:** Dashboard interactivo en **Streamlit**, Power BI Desktop (esquema estrella + DAX) y Excel automatizado
 
 ---
 
@@ -58,6 +58,19 @@ Para cargar en **PostgreSQL** en lugar de SQLite:
 $env:DATABASE_URL="postgresql+psycopg2://usuario:clave@localhost:5432/monitoreo"
 .\.venv\Scripts\python.exe main.py
 ```
+
+### Dashboard interactivo (Streamlit)
+
+El repositorio incluye un dashboard interactivo en `app/dashboard.py` que lee directamente los CSVs del modelo estrella en `powerbi/data/` (con respaldo en `output/monitoreo.db`), por lo que puede lanzarse inmediatamente tras clonar el proyecto:
+
+```powershell
+streamlit run app/dashboard.py
+```
+
+Permite explorar de forma dinámica:
+- **Filtros laterales:** rango de fechas, selección múltiple de canales y umbrales ajustables de SLA (tasa de éxito objetivo y latencia P95).
+- **Indicadores ejecutivos:** total de transacciones, tasa de éxito global, latencia P95, tickets PQRS, CSAT promedio y días anómalos detectados (`3σ`).
+- **Tres vistas interactivas:** *Disponibilidad y Latencia*, *Tendencia y Anomalías (`3σ`)* (con tabla de días críticos y motivos de fallo) y *Experiencia del Cliente (PQRS)*.
 
 ---
 
@@ -95,6 +108,8 @@ Sobre la simulación de **150,000 transacciones** y **3,219 tickets PQRS** en 20
 
 ```text
 monitoreo-canales-bancarios/
+├── app/
+│   └── dashboard.py            # Dashboard interactivo en Streamlit
 ├── data/
 │   ├── generate_data.py        # Generador reproducible de datos sintéticos
 │   └── raw/                    # CSV crudos (ignorados en git)
